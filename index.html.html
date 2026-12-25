@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🛒 Список покупок</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .container {
+    width: 100%;
+    max-width: 520px;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 20px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    padding: 32px 28px;
+    backdrop-filter: blur(10px);
+  }
+  
+  h1 {
+    font-size: 26px;
+    margin-bottom: 8px;
+    color: #2d3748;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+  }
+  
+  .subtitle {
+    font-size: 13px;
+    color: #a0aec0;
+    margin-bottom: 24px;
+  }
+  
+  .add-form {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  
+  .add-form input {
+    flex: 1;
+    padding: 14px 16px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    font-size: 15px;
+    outline: none;
+    transition: all 0.2s;
+    background: #f7fafc;
+  }
+  
+  .add-form input:focus {
+    border-color: #667eea;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+  }
+  
+  .add-form button {
+    padding: 14px 22px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: transform 0.15s, box-shadow 0.2s;
+    white-space: nowrap;
+  }
+  
+  .add-form button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+  
+  .add-form button:active {
+    transform: translateY(0);
+  }
+  
+  .stats {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 13px;
+    color: #718096;
+  }
+  
+  .progress-bar {
+    height: 6px;
+    background: #e2e8f0;
+    border-radius: 3px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #48bb78 0%, #38a169 100%);
+    transition: width 0.4s ease;
+    border-radius: 3px;
+  }
+  
+  .clear-btn {
+    background: none;
+    border: none;
+    color: #e53e3e;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    transition: opacity 0.2s;
+  }
+  
+  .clear-btn:hover { opacity: 0.7; }
+  
+  ul { list-style: none; }
+  
+  li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    margin-bottom: 8px;
+    background: #f7fafc;
+    border: 1px solid #edf2f7;
+    transition: all 0.3s ease;
+    animation: slideIn 0.3s ease;
+  }
+  
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  
+  li:hover {
+    transform: translateX(2px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  
+  li.done {
+    background: linear-gradient(135deg, #f0fff4 0%, #e6fffa 100%);
+    border-color: #c6f6d5;
+  }
+  
+  li.done .text {
+    text-decoration: line-through;
+    color: #a0aec0;
+  }
+  
+  input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+    cursor: pointer;
+    accent-color: #48bb78;
+    flex-shrink: 0;
+  }
+  
+  .text {
+    flex: 1;
+    font-size: 15px;
+    color: #2d3748;
+    transition: all 0.3s;
+    font-weight: 500;
+  }
+  
+  .delete-btn {
+    background: none;
+    border: none;
+    color: #cbd5e0;
+    font-size: 20px;
+    cursor: pointer;
+    padding: 0 6px;
+    transition: all 0.2s;
+    line-height: 1;
+  }
+  
+  .delete-btn:hover {
+    color: #e53e3e;
+    transform: scale(1.2);
+  }
+  
+  .empty {
+    text-align: center;
+    color: #a0aec0;
+    padding: 40px 0;
+    font-size: 14px;
+  }
+  
+  .empty-icon {
+    font-size: 48px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+  
+  .sync-status {
+    text-align: center;
+    font-size: 11px;
+    color: #a0aec0;
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  
+  .sync-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #48bb78;
+    animation: pulse 2s infinite;
+  }
+  
+  .sync-dot.error { background: #e53e3e; animation: none; }
+  .sync-dot.syncing { background: #ecc94b; }
+  
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+  
+  .loading {
+    text-align: center;
+    padding: 20px;
+    color: #a0aec0;
+    font-size: 14px;
+  }
+</style>
+</head>
+<body>
+  <div class="container">
+    <h1>🛒 Список покупок</h1>
+    <div class="subtitle">Синхронизируется между всеми устройствами</div>
+
+    <form class="add-form" id="addForm">
+      <input type="text" id="newItem" placeholder="Например: молоко 1 л" required>
+      <button type="submit">Добавить</button>
+    </form>
+
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+    </div>
+
+    <div class="stats">
+      <span id="counter">0 из 0</span>
+      <button class="clear-btn" id="clearDone">Очистить отмеченные</button>
+    </div>
+
+    <ul id="list">
+      <div class="loading">⏳ Загрузка списка...</div>
+    </ul>
+
+    <div class="sync-status">
+      <span class="sync-dot" id="syncDot"></span>
+      <span id="syncText">Подключение к облаку...</span>
+    </div>
+  </div>
+
+<script>
+// ============================================
+// НАСТРОЙКИ JSONBIN.IO (вставьте свои данные)
+// ============================================
+// 1. Зарегистрируйтесь на https://jsonbin.io (бесплатно)
+// 2. Создайте новый Bin с начальным содержимым: {"items":[]}
+// 3. Скопируйте Bin ID и API Key из настроек
+// 4. Вставьте их ниже:
+
+const BIN_ID = '6b2e62fc27a63f3294d9b498';        // например: '65a1b2c3d4e5f6g7h8i9j0'
+const API_KEY = '$2a$10$kWhgzR06BmIFCtGR3k7P9uATM00gkyj/zgXi8EjL8SAxr2Y3JagTS';      // например: '$2a$10$abc123...'
+const BIN_URL = `https://api.jsonbin.io/v3/b/${BIN_ID}`;
+// ============================================
+
+const listEl = document.getElementById('list');
+const form = document.getElementById('addForm');
+const input = document.getElementById('newItem');
+const counter = document.getElementById('counter');
+const clearBtn = document.getElementById('clearDone');
+const progressFill = document.getElementById('progressFill');
+const syncDot = document.getElementById('syncDot');
+const syncText = document.getElementById('syncText');
+
+let items = [];
+let saveTimeout = null;
+let isSaving = false;
+
+// Начальные данные (используются, если в облаке пусто)
+const defaultItems = [
+  { id: 1, text: 'Хлеб — 2 шт', done: false },
+  { id: 2, text: 'Мясо — 2 кг', done: false },
+  { id: 3, text: 'Стейки рыбы — 10 шт', done: false }
+];
+
+function setSyncStatus(status, text) {
+  syncDot.className = 'sync-dot ' + status;
+  syncText.textContent = text;
+}
+
+async function loadFromCloud() {
+  try {
+    setSyncStatus('syncing', 'Загрузка...');
+    const res = await fetch(BIN_URL + '/latest', {
+      headers: { 'X-Master-Key': API_KEY }
+    });
+    
+    if (!res.ok) throw new Error('Ошибка загрузки');
+    
+    const data = await res.json();
+    items = data.record?.items || defaultItems;
+    
+    // Если в облаке пусто — сохраняем дефолтный список
+    if (!data.record?.items) {
+      await saveToCloud();
+    }
+    
+    setSyncStatus('', 'Синхронизировано');
+    render();
+  } catch (err) {
+    console.error(err);
+    setSyncStatus('error', 'Ошибка подключения. Используем локальные данные.');
+    items = defaultItems;
+    render();
+  }
+}
+
+async function saveToCloud() {
+  if (isSaving) return;
+  isSaving = true;
+  
+  clearTimeout(saveTimeout);
+  saveTimeout = setTimeout(async () => {
+    try {
+      setSyncStatus('syncing', 'Сохранение...');
+      await fetch(BIN_URL, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-Master-Key': API_KEY
+        },
+        body: JSON.stringify({ items })
+      });
+      setSyncStatus('', 'Синхронизировано');
+    } catch (err) {
+      console.error(err);
+      setSyncStatus('error', 'Не удалось сохранить');
+    } finally {
+      isSaving = false;
+    }
+  }, 500); // Debounce — сохраняем через 0.5 сек после последнего изменения
+}
+
+function render() {
+  listEl.innerHTML = '';
+  
+  if (items.length === 0) {
+    listEl.innerHTML = `
+      <div class="empty">
+        <div class="empty-icon">🛍️</div>
+        Список пуст — добавьте первую позицию
+      </div>
+    `;
+  } else {
+    items.forEach(item => {
+      const li = document.createElement('li');
+      if (item.done) li.classList.add('done');
+
+      const cb = document.createElement('input');
+      cb.type = 'checkbox';
+      cb.checked = item.done;
+      cb.addEventListener('change', () => toggle(item.id));
+
+      const span = document.createElement('span');
+      span.className = 'text';
+      span.textContent = item.text;
+
+      const del = document.createElement('button');
+      del.className = 'delete-btn';
+      del.textContent = '✕';
+      del.title = 'Удалить';
+      del.addEventListener('click', () => remove(item.id));
+
+      li.append(cb, span, del);
+      listEl.appendChild(li);
+    });
+  }
+  
+  updateStats();
+}
+
+function updateStats() {
+  const done = items.filter(i => i.done).length;
+  const total = items.length;
+  counter.textContent = `${done} из ${total}`;
+  progressFill.style.width = total ? `${(done / total) * 100}%` : '0%';
+}
+
+function toggle(id) {
+  const item = items.find(i => i.id === id);
+  if (item) {
+    item.done = !item.done;
+    render();
+    saveToCloud();
+  }
+}
+
+function remove(id) {
+  items = items.filter(i => i.id !== id);
+  render();
+  saveToCloud();
+}
+
+form.addEventListener('submit', e => {
+  e.preventDefault();
+  const text = input.value.trim();
+  if (!text) return;
+  items.push({ id: Date.now(), text, done: false });
+  input.value = '';
+  render();
+  saveToCloud();
+});
+
+clearBtn.addEventListener('click', () => {
+  if (!confirm('Удалить все отмеченные позиции?')) return;
+  items = items.filter(i => !i.done);
+  render();
+  saveToCloud();
+});
+
+// Загрузка при открытии
+loadFromCloud();
+</script>
+</body>
+</html>
